@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Participant Feedback | Workshop Feedback System{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Participant Feedback Form</h1>
+    <p class="subtitle">Please share your honest feedback on today's session. All 5 questions are on this single page.</p>
+</section>
+
+<div id="feedback-alert" class="alert {% if submitted %}alert-success{% elif error %}alert-error{% else %}hidden{% endif %}">
+    {% if submitted %}
+        <strong>Thank you!</strong> Your feedback (#{{ submitted.id }}) has been recorded.
+    {% elif error %}
+        <strong>Submission Error:</strong> {{ error }}
+    {% endif %}
+</div>
+
+<form id="participant-feedback-form" action="/feedback" method="post" class="card form-card">
+    <div class="form-group">
+        <label for="participant_name" class="question-label">Participant Name <span class="muted">(Optional)</span></label>
+        <input
+            type="text"
+            id="participant_name"
+            name="participant_name"
+            class="text-input"
+            placeholder="Leave blank to submit anonymously"
+            maxlength="120"
+        >
+    </div>
+
+    <!-- Question 1 -->
+    <fieldset class="question-block">
+        <legend class="question-label">
+            1. Whether the topics are covered as per the plan? <span class="required">*</span>
+        </legend>
+        <div class="option-grid option-grid-2">
+            {% for value, label in topics_covered_options.items() %}
+            <label class="option-pill">
+                <input type="radio" name="topics_covered" value="{{ value }}" required>
+                <span>{{ label }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <!-- Question 2 -->
+    <fieldset class="question-block">
+        <legend class="question-label">
+            2. Understanding or knowledge of the resource person (rate): <span class="required">*</span>
+        </legend>
+        <div class="option-grid option-grid-5">
+            {% for value, label in resource_rating_options.items() %}
+            <label class="option-pill">
+                <input type="radio" name="resource_person_rating" value="{{ value }}" required>
+                <span>{{ label }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <!-- Question 3 -->
+    <fieldset class="question-block">
+        <legend class="question-label">
+            3. The topics covered in both theory and hands-on helpfully? <span class="required">*</span>
+        </legend>
+        <div class="option-grid option-grid-5">
+            {% for value, label in likert_options.items() %}
+            <label class="option-pill">
+                <input type="radio" name="theory_and_hands_on" value="{{ value }}" required>
+                <span>{{ value }} &middot; {{ label }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <!-- Question 4 -->
+    <fieldset class="question-block">
+        <legend class="question-label">
+            4. The topics are supportive for examination? <span class="required">*</span>
+        </legend>
+        <div class="option-grid option-grid-5">
+            {% for value, label in likert_options.items() %}
+            <label class="option-pill">
+                <input type="radio" name="exam_supportive" value="{{ value }}" required>
+                <span>{{ value }} &middot; {{ label }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <!-- Question 5 -->
+    <fieldset class="question-block">
+        <legend class="question-label">
+            5. We need specific training on a particular topic further. <span class="required">*</span>
+        </legend>
+        <div class="option-grid option-grid-3">
+            {% for value, label in further_training_options.items() %}
+            <label class="option-pill">
+                <input type="radio" name="further_training_needed" value="{{ value }}" required>
+                <span>{{ label }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        <div class="sub-input">
+            <label for="further_training_topic" class="sub-label">Specify topic(s) if further training is needed <span class="muted">(Optional)</span></label>
+            <input
+                type="text"
+                id="further_training_topic"
+                name="further_training_topic"
+                class="text-input"
+                placeholder="e.g., FastAPI async testing, SQLite indexing, REST auth"
+                maxlength="250"
+            >
+        </div>
+    </fieldset>
+
+    <div class="form-group">
+        <label for="comments" class="question-label">Additional Comments <span class="muted">(Optional)</span></label>
+        <textarea
+            id="comments"
+            name="comments"
+            rows="3"
+            class="text-input"
+            placeholder="Any other suggestions or takeaways from the workshop..."
+            maxlength="1000"
+        ></textarea>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg" id="submit-feedback-btn">Submit Feedback</button>
+        <button type="reset" class="btn btn-secondary">Clear Form</button>
+    </div>
+</form>
+{% endblock %}

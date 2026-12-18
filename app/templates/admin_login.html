@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Workshop Feedback System{% endblock %}
+
+{% block content %}
+<div class="portal-wrapper">
+    <div class="portal-grid">
+        <!-- Admin Module Login -->
+        <div class="card login-card">
+            <div class="login-header">
+                <div class="login-icon">AD</div>
+                <h1>Admin Login</h1>
+                <p class="subtitle">Sign in to access Home, Feedback Analysis, positive/negative bifurcation, and averages.</p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            <form action="/admin/login" method="post" class="login-form">
+                <div class="form-group">
+                    <label for="username" class="question-label">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        class="text-input"
+                        value="{{ username }}"
+                        placeholder="Enter admin username"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="question-label">Password</label>
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="text-input"
+                            placeholder="Enter admin password"
+                            required
+                        >
+                        <button type="button" class="toggle-password" id="toggle-password-btn">Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In to Admin Dashboard</button>
+            </form>
+
+            <div class="login-hint">
+                <span>Default Admin Credentials:</span>
+                <code>admin</code> / <code>admin123</code>
+            </div>
+        </div>
+
+        <!-- Participant Module Entry -->
+        <div class="card participant-entry-card">
+            <div class="login-header">
+                <div class="login-icon participant-icon">PM</div>
+                <h2>Participant Module</h2>
+                <p class="subtitle">Attended a session? Access the separate single-page feedback form directly without admin login.</p>
+            </div>
+
+            <ul class="module-highlights">
+                <li>Single-page 5-question workshop evaluation</li>
+                <li>Topics coverage &amp; resource person rating</li>
+                <li>Theory, hands-on, exam support &amp; training needs</li>
+            </ul>
+
+            <a href="/feedback" id="participant-module-link" class="btn btn-participant btn-block btn-lg">
+                Open Participant Feedback Form
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

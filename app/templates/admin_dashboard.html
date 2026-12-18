@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Workshop Feedback System{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+    <aside class="card dashboard-sidebar">
+        <div class="admin-profile">
+            <div class="avatar">{{ admin_username[0]|upper }}</div>
+            <div>
+                <div class="admin-name">{{ admin_username }}</div>
+                <div class="admin-role">Administrator</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard?tab=home" class="sidebar-link {% if active_tab == 'home' %}active{% endif %}">
+                Home
+            </a>
+            <a href="/admin/dashboard?tab=analysis" class="sidebar-link {% if active_tab == 'analysis' %}active{% endif %}">
+                Feedback Analysis
+            </a>
+            <form action="/admin/logout" method="post" class="sidebar-logout-form">
+                <button type="submit" class="sidebar-link sidebar-logout-btn">Logout</button>
+            </form>
+        </nav>
+    </aside>
+
+    <section class="dashboard-main">
+        {% if active_tab == 'home' %}
+        <div class="card">
+            <h1>Welcome, {{ admin_username }}</h1>
+            <p class="subtitle">Manage and inspect participant workshop evaluations from your Admin Dashboard.</p>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <span class="kpi-label">Total Feedback</span>
+                    <strong class="kpi-value">{{ analysis.total_feedback }}</strong>
+                </div>
+                <div class="kpi-card kpi-average">
+                    <span class="kpi-label">Average Feedback Score</span>
+                    <strong class="kpi-value">{{ "%.2f"|format(analysis.average_overall_score) }} / 5.00</strong>
+                </div>
+                <div class="kpi-card kpi-positive">
+                    <span class="kpi-label">Positive Feedback</span>
+                    <strong class="kpi-value">{{ analysis.positive_count }} ({{ analysis.positive_percentage }}%)</strong>
+                </div>
+                <div class="kpi-card kpi-negative">
+                    <span class="kpi-label">Negative Feedback</span>
+                    <strong class="kpi-value">{{ analysis.negative_count }} ({{ analysis.negative_percentage }}%)</strong>
+                </div>
+            </div>
+
+            <div class="home-actions">
+                <a href="/admin/dashboard?tab=analysis" class="btn btn-primary">Open Detailed Feedback Analysis</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="dashboard-header-row">
+            <div>
+                <h1>Feedback Analysis</h1>
+                <p class="subtitle">Bifurcation of Positive vs Negative feedback and overall average across all responses.</p>
+            </div>
+            <div class="filter-pills" id="sentiment-filter-bar">
+                <a href="/admin/dashboard?tab=analysis&sentiment=all"
+                   data-sentiment="all"
+                   class="filter-pill {% if sentiment_filter == 'all' %}active{% endif %}">All (<span id="count-all">{{ analysis.total_feedback }}</span>)</a>
+                <a href="/admin/dashboard?tab=analysis&sentiment=positive"
+                   data-sentiment="positive"
+                   class="filter-pill filter-positive {% if sentiment_filter == 'positive' %}active{% endif %}">Positive (<span id="count-positive">{{ analysis.positive_count }}</span>)</a>
+                <a href="/admin/dashboard?tab=analysis&sentiment=negative"
+                   data-sentiment="negative"
+                   class="filter-pill filter-negative {% if sentiment_filter == 'negative' %}active{% endif %}">Negative (<span id="count-negative">{{ analysis.negative_count }}</span>)</a>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Total Responses</span>
+                <strong class="kpi-value" id="kpi-total">{{ analysis.total_feedback }}</strong>
+            </div>
+            <div class="kpi-card kpi-average">
+                <span class="kpi-label">Average of All Feedback</span>
+                <strong class="kpi-value" id="kpi-average">{{ "%.2f"|format(analysis.average_overall_score) }} / 5.00</strong>
+            </div>
+            <div class="kpi-card kpi-positive">
+                <span class="kpi-label">Positive Feedback</span>
+                <strong class="kpi-value" id="kpi-positive">{{ analysis.positive_count }} ({{ analysis.positive_percentage }}%)</strong>
+            </div>
+            <div class="kpi-card kpi-negative">
+                <span class="kpi-label">Negative Feedback</span>
+                <strong class="kpi-value" id="kpi-negative">{{ analysis.negative_count }} ({{ analysis.negative_percentage }}%)</strong>
+            </div>
+        </div>
+
+        <!-- Bifurcation Bar & Per-Question Averages -->
+        <div class="analysis-grid">
+            <div class="card">
+                <h2>Positive vs Negative Bifurcation</h2>
+                <p class="muted small-note">Each submission is scored 1.00–5.00 across Q1–Q4. Positive &ge; 3.50; Negative &lt; 3.50.</p>
+                <div class="split-bar">
+                    <div class="split-positive" style="width: {{ analysis.positive_percentage }}%">
+                        {% if analysis.positive_percentage >= 12 %}{{ analysis.positive_percentage }}%{% endif %}
+                    </div>
+                    <div class="split-negative" style="width: {{ analysis.negative_percentage }}%">
+                        {% if analysis.negative_percentage >= 12 %}{{ analysis.negative_percentage }}%{% endif %}
+                    </div>
+                </div>
+                <div class="split-legend">
+                    <span><i class="dot dot-positive"></i> Positive: {{ analysis.positive_count }}</span>
+                    <span><i class="dot dot-negative"></i> Negative: {{ analysis.negative_count }}</span>
+                </div>
+
+                <hr class="divider">
+
+                <h3>Q5. Further Training Demand</h3>
+                <div class="training-stats">
+                    <div class="stat-chip">Yes: <strong>{{ analysis.further_training_counts.yes }}</strong></div>
+                    <div class="stat-chip">Maybe: <strong>{{ analysis.further_training_counts.maybe }}</strong></div>
+                    <div class="stat-chip">No: <strong>{{ analysis.further_training_counts.no }}</strong></div>
+                </div>
+                {% if analysis.requested_topics %}
+                <div class="topic-tags">
+                    <span class="muted small-note">Requested Topics:</span>
+                    {% for topic in analysis.requested_topics %}
+                    <span class="topic-tag">{{ topic }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>Question-wise Averages</h2>
+                <div class="metric-list">
+                    <div class="metric-row">
+                        <div class="metric-header">
+                            <span>1. Topics Covered as Planned</span>
+                            <strong>{{ analysis.topics_covered_percentage }}% Covered ({{ analysis.topics_covered_count }}/{{ analysis.total_feedback }})</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: {{ analysis.topics_covered_percentage }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-row">
+                        <div class="metric-header">
+                            <span>2. Resource Person Knowledge (avg)</span>
+                            <strong>{{ "%.2f"|format(analysis.average_resource_person_rating) }} / 5.00</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: {{ (analysis.average_resource_person_rating / 5) * 100 }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-row">
+                        <div class="metric-header">
+                            <span>3. Theory &amp; Hands-on Helpfulness (avg)</span>
+                            <strong>{{ "%.2f"|format(analysis.average_theory_and_hands_on) }} / 5.00</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: {{ (analysis.average_theory_and_hands_on / 5) * 100 }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="metric-row">
+                        <div class="metric-header">
+                            <span>4. Supportive for Examination (avg)</span>
+                            <strong>{{ "%.2f"|format(analysis.average_exam_supportive) }} / 5.00</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: {{ (analysis.average_exam_supportive / 5) * 100 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Table -->
+        <div class="card table-card">
+            <div class="table-header-row">
+                <h2>Individual Feedback Submissions</h2>
+                <span class="muted small-note">Showing {{ analysis.feedback_items|length }} record(s)</span>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table" id="feedback-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Participant</th>
+                            <th>Topics Covered</th>
+                            <th>Resource Rating</th>
+                            <th>Theory &amp; Hands-on</th>
+                            <th>Exam Support</th>
+                            <th>Further Training</th>
+                            <th>Avg Score</th>
+                            <th>Classification</th>
+                        </tr>
+                    </thead>
+                    <tbody id="feedback-table-body">
+                        {% if analysis.feedback_items %}
+                            {% for item in analysis.feedback_items %}
+                            <tr>
+                                <td>{{ item.id }}</td>
+                                <td>
+                                    <strong>{{ item.participant_name }}</strong>
+                                    {% if item.comments %}
+                                    <div class="muted small-note">{{ item.comments }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.topics_covered_label }}</td>
+                                <td>{{ item.resource_person_rating }} / 5</td>
+                                <td>{{ item.theory_and_hands_on }} / 5</td>
+                                <td>{{ item.exam_supportive }} / 5</td>
+                                <td>
+                                    {{ item.further_training_needed|capitalize }}
+                                    {% if item.further_training_topic %}
+                                    <div class="muted small-note">{{ item.further_training_topic }}</div>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ "%.2f"|format(item.overall_score) }}</strong></td>
+                                <td>
+                                    <span class="badge badge-{{ item.sentiment }}">{{ item.sentiment|capitalize }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="9" class="empty-cell">No feedback submissions match this filter yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
